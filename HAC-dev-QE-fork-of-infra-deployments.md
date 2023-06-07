@@ -51,3 +51,11 @@ Maybe be caused by reaching the limit of resources for auto-approval - by defaul
 oc get toolchainstatus -n toolchain-host-operator -o yaml
 ```
 
+## SPI update fails
+From time to time, during the SPI update, the Vault is sealed and prevents the update to finish. In the Bootstrap job, there is a step to unseal a Vault in case of the Bootstrap job failure. To do that manually, go to the `spi-vault` namespace, and in the pod terminal, run the `/vault/userconfig/scripts/poststart.sh` script.
+
+# Access to the cluster
+To get access to the [cluster](https://console-openshift-console.apps.hac-devsandbox.5unc.p1.openshiftapps.com), ping kfoniok as she's the maintainer of the cluster. The GitHub account is used for the login to the cluster.
+
+# Contact
+In case of any problems, feel free to contact kfoniok, jrichter or skhileri. You can also reach them on the `hac-dev-qe` slack channel.

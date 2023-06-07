@@ -3,9 +3,9 @@ Welcome to the HAC-dev QE fork of an [infra-deployments](https://github.com/redh
 
 The code from this repository is used to run the long-living RHTAP backend used for HAC-dev jobs. It serves mainly for e2e tests running in the PR check and complex scenarios running daily.
 
-As this fork is totally under the QE control, it allows them to choose a specific version in case some breaking change is introduced. In the past, it was useful when the core introduced an incompatible Chrome version. It's also possible to add some extra code to this repo.
+As this fork is totally under the QE control, it allows them to choose a specific version in case some breaking change is introduced. In the past, it was useful when the core introduced an incompatible Chrome version. It's also possible to add some additional code to this repo.
 
-## An additional code living in this repo:
+## Extra code:
 ### GH Actions
 #### Merge upstream branches
 Action [link](https://github.com/redhat-hac-qe/infra-deployments/actions/workflows/sync.yml) | Definition [link](https://github.com/redhat-hac-qe/infra-deployments/blob/main/.github/workflows/sync.yml)

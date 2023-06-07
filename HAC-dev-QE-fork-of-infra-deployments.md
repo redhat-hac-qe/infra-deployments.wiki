@@ -21,3 +21,33 @@ Pact broker is a database for [contract testing](https://github.com/openshift/ha
 
 Related to the Pact broker deployment, there are some changes done in the `hack/bootstrap-cluster.sh`, `hack/bootstrap-host-cluster.sh`, `hack/preview-template.env` and `hack/preview.sh` files to include the broker as part of the application set maintained by ArgoCD. Those changes may cause the merge conflict during the `Merge upstream branches` job.
 
+# Troubleshooting & Known issues
+## Bootstrap job failing
+If the bootstrap job is failing, check the status of all applications in the ArgoCD. You can also check the `Home -> Overview` page on the cluster to see the `Cluster inventory -> Pods` section. If there are some pods crashing, they should be found there. 
+
+## Subscription issues
+It probably happens sometimes when the update of some operator fails. It results in two operators existing, one old and one new, having conflict with the subscription as they are cross-pointing to it.
+
+### Symptoms
+```
+constraints not satisfiable:
+...
+originate from package <package>, clusterserviceversion
+<operator> exists and is not referenced by a subscription, subscription <subscription> requires at least one of ...
+```
+
+### Solution
+Go to the `openshift-operator-lifecycle-manager` namespace and restart both the `catalog-operator` and `olm-operator` pods as they sometimes keep cashed data that may prevent proper updates.
+
+## Private repo authentication
+The `shared-configuration-file` has to include a secret with an actual client ID and client secret of the GitHub OAuth application. The OAuth application used by tests is created under the `hac-test` GH test user. The password of this user is stored in [Vault](https://vault.ci.openshift.org/ui/vault/secrets/kv/show/selfservice/hac-dev/periodic-tests). 
+
+## Failed to download logs
+The `HAS_DEFAULT_IMAGE_REPOSITORY` has to be set to the actual quay.io repository in the `preview.env`. The robot account should be created in quay.io with the write access to the repo. The secret `redhat-appstudio-user-workload` should be created in a `build-templates` namespace. The secret is stored in the GH secrets.
+
+## Toolchain stops provisioning users
+Maybe be caused by reaching the limit of resources for auto-approval - by default set to 80%. You can check the resources consumption by running:
+```
+oc get toolchainstatus -n toolchain-host-operator -o yaml
+```
+

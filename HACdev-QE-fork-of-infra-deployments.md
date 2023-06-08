@@ -57,5 +57,46 @@ From time to time, during the SPI update, the Vault is sealed and prevents the u
 # Access to the cluster
 To get access to the [cluster](https://console-openshift-console.apps.hac-devsandbox.5unc.p1.openshiftapps.com), ping kfoniok as she's the maintainer of the cluster. The GitHub account is used for the login to the cluster.
 
+# Create a new virtual k8s cluster for HAC e2e test.
+
+1. Log in to the OC server using oc login.
+1. Copy and run bellow script to create a new vCluster : 
+```
+cat > "values.yaml" << EOF
+openshift:
+  enable: true
+sync:
+  networkpolicies:
+    enabled: true
+  serviceaccounts:
+    enabled: true
+  services:
+    syncServiceSelector: true
+securityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+EOF
+
+export VC_MANAGED=vc-e2e
+echo "-- Creating a vcluster to import as a managed cluster"
+oc create ns ${VC_MANAGED}
+
+vcluster create ${VC_MANAGED} --connect=false --expose -f values.yaml --namespace=${VC_MANAGED}
+
+echo "--- Export vcluster kubeconfig for managed cluster"
+vcluster connect ${VC_MANAGED} --namespace="${VC_MANAGED}" --service-account=kube-system/admin --token-expiration=0 --cluster-role cluster-admin --update-current=false --insecure --kube-config=./${VC_MANAGED}.kubeconfig
+```
+
+3. Retrieve the encoded vCluster kubeconfig and store it in the "vc-kubeconfig" vault key:
+```
+cat ./vc-e2e.kubeconfig | base64
+```
+4. To delete the vCluster and namespace, use the following commands: 
+```
+vcluster delete  vc-e2e
+oc delete ns vc-e2e
+```
+
 # Contact
 In case of any problems, feel free to contact kfoniok, jrichter or skhileri. You can also reach them on the `hac-dev-qe` slack channel.

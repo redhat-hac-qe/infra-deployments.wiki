@@ -17,7 +17,7 @@ Action [link](https://github.com/redhat-hac-qe/infra-deployments/actions/workflo
 This job bootstraps RHTAP backend on a cluster used for PR checks. It is mainly used to update the current version of the backend but also may be used to deploy the backend on a clean cluster in case the current one is destroyed. The code there also serves as a knowledge base for the setup of the testing cluster.
 
 ## Pact broker deployment scripts
-Pact broker is a database for [contract testing](https://github.com/openshift/hac-dev/blob/main/pactTests.md) between HAC-dev and other components. As it has to exist on some long-running cluster and is maintained by HAC-dev QE, it was decided to place it here. There is [ApplicationSet](https://github.com/redhat-hac-qe/infra-deployments/tree/main/argo-cd-apps/base/host/optional/infra-deployments/hac-pact-broker) described and [deployment yamls](https://github.com/redhat-hac-qe/infra-deployments/tree/main/components/hac-pact-broker) lives there. The script for the [secret creation](https://github.com/redhat-hac-qe/infra-deployments/blob/main/hack/secret-creator/create-pact-broker-secret.sh) was also added to the `hack` folder. Using those resources, Pact broker can be deployed on any other cluster, if needed.
+Pact broker is a database for [contract testing](https://github.com/openshift/hac-dev/blob/main/pactTests.md) between HAC-dev and other components. As it has to exist on some long-running cluster and is maintained by HAC-dev QE, it was decided to place it here. There is [ApplicationSet](https://github.com/redhat-hac-qe/infra-deployments/tree/main/argo-cd-apps/base/host/optional/infra-deployments/hac-pact-broker) described and [deployment yamls](https://github.com/redhat-hac-qe/infra-deployments/tree/main/components/hac-pact-broker) live there. The script for the [secret creation](https://github.com/redhat-hac-qe/infra-deployments/blob/main/hack/secret-creator/create-pact-broker-secret.sh) was also added to the `hack` folder. Using these resources, Pact broker can be deployed on any other cluster, if needed.
 
 Related to the Pact broker deployment, there are some changes done in the `hack/bootstrap-cluster.sh`, `hack/bootstrap-host-cluster.sh`, `hack/preview-template.env` and `hack/preview.sh` files to include the broker as part of the application set maintained by ArgoCD. Those changes may cause the merge conflict during the `Merge upstream branches` job.
 
@@ -41,9 +41,6 @@ Go to the `openshift-operator-lifecycle-manager` namespace and restart both the 
 
 ## Private repo authentication
 The `shared-configuration-file` has to include a secret with an actual client ID and client secret of the GitHub OAuth application. The OAuth application used by tests is created under the `hac-test` GH test user. The password of this user is stored in [Vault](https://vault.ci.openshift.org/ui/vault/secrets/kv/show/selfservice/hac-dev/periodic-tests). 
-
-## Failed to download logs
-The `HAS_DEFAULT_IMAGE_REPOSITORY` has to be set to the actual quay.io repository in the `preview.env`. The robot account should be created in quay.io with the write access to the repo. The secret `redhat-appstudio-user-workload` should be created in a `build-templates` namespace. The secret is stored in the GH secrets.
 
 ## Toolchain stops provisioning users
 Maybe be caused by reaching the limit of resources for auto-approval - by default set to 80%. You can check the resources consumption by running:

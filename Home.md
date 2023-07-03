@@ -48,6 +48,41 @@ Maybe be caused by reaching the limit of resources for auto-approval - by defaul
 oc get toolchainstatus -n toolchain-host-operator -o yaml
 ```
 
+## Keycloak stops provisioning users
+Keycloak stops serving new users for the PR check jobs. The PostgreSQL database is outdated and not able to update (10 -> 13). It's not clear why is it happening if it was already fixed once.
+
+### Symptoms
+In the PR check, you can see this instead of user provisioning:
+```
+ # Call the keycloak API and add a user
+ B64_USER=$(oc get secret ${ENV_NAME}-keycloak -o json | jq '.data.username'| tr -d '"')
+ B64_PASS=$(oc get secret ${ENV_NAME}-keycloak -o json | jq '.data.password' | tr -d '"')
+ # These ENVs are populated in the Jenkins job by Vault secrets
+ python tmp/keycloak.py $HAC_KC_SSO_URL $HAC_KC_USERNAME $HAC_KC_PASSWORD $B64_USER $B64_PASS $HAC_KC_REGISTRATION
+ Traceback (most recent call last):
+   File "/var/lib/jenkins/workspace/openshift-hac-dev-pr-check/build/container_workspace/.bonfire_venv/lib64/python3.6/site-packages/requests/models.py", line 910, in json
+     return complexjson.loads(self.text, **kwargs)
+   File "/usr/lib64/python3.6/json/__init__.py", line 354, in loads
+     return _default_decoder.decode(s)
+   File "/usr/lib64/python3.6/json/decoder.py", line 339, in decode
+     obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+   File "/usr/lib64/python3.6/json/decoder.py", line 357, in raw_decode
+     raise JSONDecodeError("Expecting value", s, err.value) from None
+ json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+```
+
+### Solution
+Check the `dev-sso` namespace in the cluster or in ArgoCD, there should be pods failing. The pod should be in the CrashLoopBackoff and should have logs:
+```
+Incompatible data directory.  This container image provides
+PostgreSQL '13', but data directory is of
+version '10'.
+This image supports automatic data directory upgrade from
+'12', please _carefully_ consult image documentation
+about how to use the '$POSTGRESQL_UPGRADE' startup option.
+``` 
+The $POSTGRESQL_UPGRADE option is not suitable for us as ArgoCD is preventing us from doing changes to relevant files. The only fix is to remove `PersistentVolumeClaim` and `PersistentVolume` hosting the Postgre database. You can find those in `Storage` section. There is one and only PVC in dev-sso namespace, but be sure to remove the PV with the `keycloak-postgresql-claim` Claim. If you remove those, you have to manually remove `finalizers` from their yamls. Otherwise, they stay there in a Terminating state forever.
+
 ## SPI update fails
 From time to time, during the SPI update, the Vault is sealed and prevents the update to finish. In the Bootstrap job, there is a step to unseal a Vault in case of the Bootstrap job failure. To do that manually, go to the `spi-vault` namespace, and in the pod terminal, run the `/vault/userconfig/scripts/poststart.sh` script.
 

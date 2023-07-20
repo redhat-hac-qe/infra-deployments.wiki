@@ -86,6 +86,51 @@ The $POSTGRESQL_UPGRADE option is not suitable for us as ArgoCD is preventing us
 ## SPI update fails
 From time to time, during the SPI update, the Vault is sealed and prevents the update to finish. In the Bootstrap job, there is a step to unseal a Vault in case of the Bootstrap job failure. To do that manually, go to the `spi-vault` namespace, and in the pod terminal, run the `/vault/userconfig/scripts/poststart.sh` script.
 
+## Components are not being deployed after build
+Components created get built successfully, but their pods never get spun up afterwards.
+
+### Symptoms
+Component builds finish, but their respective `SnapshotEnvironmentBinding` shows something like
+```
+componentDeploymentConditions:
+    - lastTransitionTime: '2023-07-17T12:23:46Z'
+      message: 0 of 1 components deployed
+      reason: CommitsUnsynced
+      status: 'False'
+      type: AllComponentsDeployed
+```
+No pod running the component gets deployed.
+
+### Solution
+Gitops service is being blocked by one of the tenant namespaces being inaccessible. So far this only happened when the namespace in question is stuck in `terminating` state. Check the application controller in `gitops-service-argocd` namespace. Look for errors the likes of
+```
+{\"lastTransitionTime\":\"2023-07-17T14:48:16Z\",\"message\":\"error synchronizing cache state : failed to sync cluster https://172.30.0.1:443: failed to load initial state of resource RoleBinding.rbac.authorization.k8s.io: rolebindings.rbac.authorization.k8s.io is forbidden: User \\\"system:serviceaccount:gitops-service-argocd:gitops-service-argocd-argocd-application-controller\\\" cannot list resource \\\"rolebindings\\\" in API group \\\"rbac.authorization.k8s.io\\\" in the namespace \\\"50y1wy7c-tenant\\\"\",\"type\":\"UnknownError\"} 
+```
+Delete the mentioned namespace. More generally, delete any namespaces stuck in terminating to be sure.
+
+## Enterprise Contract keeps failing on image signing
+The compulsory enterprise contract integration test keeps failing no matter the source or runtime image.
+
+### Symptoms
+EC consistently fails with the following
+```
+violations:
+  - metadata:
+      code: builtin.attestation.signature_check
+      description: The attestation signature matches available signing materials.
+      title: Attestation signature check passed
+    msg: No image attestations found matching the given public key. Verify the correct
+      public key was provided, and one or more attestations were created.
+  - metadata:
+      code: builtin.image.signature_check
+      description: The image signature matches available signing materials.
+      title: Image signature check passed
+    msg: 'Image signature check failed: no signatures found for image'
+```
+
+### Solution
+Check the secret called `signing-secrets` in `openshift-pipelines` namespace. If the secret doesn't exist, or is not equal to the same secret in `tekton-chains` namespace, copy the secret from `tekton-chains` to `openshift-pipelines`. 
+
 # Access to the cluster
 To get access to the [cluster](https://console-openshift-console.apps.hac-devsandbox.5unc.p1.openshiftapps.com), ping kfoniok as she's the maintainer of the cluster. She will add your GitHub user ID to the cluster setup and invite your GitHub user to `hac-devsandbox` organization. Once you accept the invite, the cluster should be accessible to you.
 

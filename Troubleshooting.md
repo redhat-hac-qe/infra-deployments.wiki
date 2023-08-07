@@ -109,3 +109,16 @@ violations:
 
 ## Solution
 Check the secret called `signing-secrets` in `openshift-pipelines` namespace. If the secret doesn't exist, or is not equal to the same secret in `tekton-chains` namespace, copy the secret from `tekton-chains` to `openshift-pipelines`. 
+
+# PostgeSQL pod is in CrashLoopBackoff state
+It happened in the `gitops` namespace but may happen for any PostgreSQL deployment. 
+
+## Symptoms
+The pod running PostgreSQL is in the CrashLoopBackoff (and also all other pods that want to connect there). In the logs, there is just one line saying
+```
+chmod: changing permissions of '/var/lib/pgsql/data/userdata': Operation not permitted
+```
+A restart of the pod did not solve it.
+
+## Solution
+Inspired by [Solution](https://access.redhat.com/solutions/2817281) on RH Customer Portal, I've tried changing permission for the `/var/lib/pgsql/data/userdata` folder. I had issues executing `chmod` during the `oc debug` command. The way that worked for me was removing the folder and creating it again (which led to losing data there). 

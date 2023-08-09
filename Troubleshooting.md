@@ -108,6 +108,8 @@ violations:
 ```
 
 ## Solution
+Re-run the [tekton-chains-secrets-migration](https://console-openshift-console.apps.hac-devsandbox.5unc.p1.openshiftapps.com/k8s/ns/openshift-pipelines/jobs/tekton-chains-secrets-migration) Job to update the latest `signing-secrets` into `tekton-chains` and `openshift-pipelines` namespace. 
+
 Check the secret called `signing-secrets` in `openshift-pipelines` namespace. If the secret doesn't exist, or is not equal to the same secret in `tekton-chains` namespace, copy the secret from `tekton-chains` to `openshift-pipelines`. 
 
 # PostgeSQL pod is in CrashLoopBackoff state

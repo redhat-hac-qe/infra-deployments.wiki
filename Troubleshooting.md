@@ -124,3 +124,7 @@ A restart of the pod did not solve it.
 
 ## Solution
 Inspired by [Solution](https://access.redhat.com/solutions/2817281) on RH Customer Portal, I've tried changing permission for the `/var/lib/pgsql/data/userdata` folder. I had issues executing `chmod` during the `oc debug` command. The way that worked for me was removing the folder and creating it again (which led to losing data there). 
+
+
+## GH hac-test backup recovery codes
+[GH hac-test recovery code](https://docs.google.com/document/d/1YDj0DGlp4kixy3lafjXoOlzPpWzDf_Ckf0g7E8rUuy0)

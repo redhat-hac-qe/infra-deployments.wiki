@@ -125,6 +125,18 @@ A restart of the pod did not solve it.
 ## Solution
 Inspired by [Solution](https://access.redhat.com/solutions/2817281) on RH Customer Portal, I've tried changing permission for the `/var/lib/pgsql/data/userdata` folder. I had issues executing `chmod` during the `oc debug` command. The way that worked for me was removing the folder and creating it again (which led to losing data there). 
 
+# Environments not provisioning/deleting
+New user environments are not being provisioned or deleted, blocking new usersignups from completing.
+
+## Symptoms
+Gitops service manager keeps reporting TLS errors.
+Toolchain host reports something like
+```
+Error from server (InternalError): error when replacing "STDIN": Internal error occurred: failed calling webhook "venvironment.kb.io": failed to call webhook: Post "https://gitops-appstudio-service-webhook-service.gitops.svc:443/validate-appstudio-redhat-com-v1alpha1-environment?timeout=10s": x509: certificate signed by unknown authority
+```
+
+## Solution
+Go to API -> `ValidatingWebhookConfiguration` and find `gitops-appstudio-service-validating-webhook-configuration` instance. Look for `venvironment.kb.io` webhook. In its `clientConfig` there should be a `caBundle` item identical to other webhooks. If it is empty, copy it over from another webhook config.
 
 ## GH hac-test backup recovery codes
 [GH hac-test recovery code](https://docs.google.com/document/d/1YDj0DGlp4kixy3lafjXoOlzPpWzDf_Ckf0g7E8rUuy0)
